@@ -7,6 +7,7 @@ import { apiLimiter } from "./middleware/rateLimiter"
 import logger from "./utils/logger"
 import { authRouter, userRouter } from "./routes"
 import { campaignRouter } from "./routes/campaignRoutes"
+import { sessionRouter } from "./routes/sessionRoutes"
 
 export const createApp = async (): Promise<Application> => {
   const app = express()
@@ -77,6 +78,7 @@ export const createApp = async (): Promise<Application> => {
   app.use("/api/auth", authRouter)
   app.use("/api/user", userRouter)
   app.use("/api/campaigns", campaignRouter)
+  app.use("/api/sessions", sessionRouter)
 
   /**
    * Health check endpoint
