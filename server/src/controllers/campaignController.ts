@@ -2,6 +2,7 @@ import Campaign from "../models/Campaign"
 import { Response } from "express"
 import { AuthRequest } from "../types/auth"
 import Session from "../models/Session"
+import Npc from "../models/Npc"
 
 /**
  * Get all campaigns for logged in user
@@ -181,7 +182,7 @@ export const deleteCampaign = async (req: AuthRequest, res: Response): Promise<v
     }
 
     await Session.deleteMany({ campaignId: req.params.id })
-
+    await Npc.deleteMany({ campaignId: req.params.id })
     await Campaign.findByIdAndDelete(req.params.id)
 
     // TODO: Also delete related sessions, NPCs, etc.

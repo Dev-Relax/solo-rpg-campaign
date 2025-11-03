@@ -8,6 +8,7 @@ import logger from "./utils/logger"
 import { authRouter, userRouter } from "./routes"
 import { campaignRouter } from "./routes/campaignRoutes"
 import { sessionRouter } from "./routes/sessionRoutes"
+import { npcRouter } from "./routes/npcRoutes"
 
 export const createApp = async (): Promise<Application> => {
   const app = express()
@@ -79,6 +80,7 @@ export const createApp = async (): Promise<Application> => {
   app.use("/api/user", userRouter)
   app.use("/api/campaigns", campaignRouter)
   app.use("/api/sessions", sessionRouter)
+  app.use("/api/npcs", npcRouter)
 
   /**
    * Health check endpoint

@@ -7,6 +7,7 @@ import {
   updateCampaign,
 } from "../controllers/campaignController"
 import sessionRoutes from "./sessionRoutes"
+import npcRoutes from "./npcRoutes"
 
 const router = express.Router()
 
@@ -18,5 +19,6 @@ router.put("/:id", authenticate, updateCampaign)
 router.delete("/:id", authenticate, deleteCampaign)
 
 router.use("/:campaignId/sessions", sessionRoutes)
+router.use("/:campaignId/npcs", npcRoutes)
 
 export { router as campaignRouter }
