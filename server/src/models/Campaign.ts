@@ -46,7 +46,7 @@ CampaignSchema.virtual("sessionCount", {
 
 // Virtual for NPC count (will be populated later)
 CampaignSchema.virtual("npcCount", {
-  ref: "NPC",
+  ref: "Npc",
   localField: "_id",
   foreignField: "campaignId",
   count: true,

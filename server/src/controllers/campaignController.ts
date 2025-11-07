@@ -12,7 +12,7 @@ import Npc from "../models/Npc"
 export const getCampaigns = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const campaigns = await Campaign.find({ userId: req.user?.id })
-      .populate("sessionCont")
+      .populate("sessionCount")
       .populate("npcCount")
       .sort({ updatedAt: -1 })
 
@@ -51,7 +51,7 @@ export const getCampaign = async (req: AuthRequest, res: Response): Promise<void
     }
 
     //Check ownership
-    if (campaign.userId !== req.user?.id) {
+    if (campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to access this campaign",
@@ -128,7 +128,7 @@ export const updateCampaign = async (req: AuthRequest, res: Response): Promise<v
       return
     }
 
-    if (campaign.userId !== req.user?.id) {
+    if (campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         sucess: false,
         message: "Not authorized to update this campaign",
@@ -173,7 +173,10 @@ export const deleteCampaign = async (req: AuthRequest, res: Response): Promise<v
       return
     }
 
-    if (campaign.userId !== req.user?.id) {
+    console.log(campaign.userId)
+    console.log(req.user?.id)
+
+    if (campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to delete this campaign",

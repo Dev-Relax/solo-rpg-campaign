@@ -20,7 +20,7 @@ export const authLimiter = rateLimit({
  */
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes window
-  max: 100, // Maximum 100 requests per window
+  max: 1000, // Maximum 100 requests per window
   message: "Too many requests, please try again later",
   standardHeaders: true,
   legacyHeaders: false,

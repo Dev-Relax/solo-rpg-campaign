@@ -101,6 +101,7 @@ export const login = async (req: AuthRequest, res: Response): Promise<void> => {
       email: user.email,
     })
 
+    user.refreshToken = user.refreshToken || []
     user.refreshToken?.push({ token: refreshToken, createdAt: new Date(), lastUsedAt: new Date() })
     await user.save()
 
@@ -139,7 +140,7 @@ export const login = async (req: AuthRequest, res: Response): Promise<void> => {
  */
 export const refresh = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const refreshToken = req.cookies.refreshToken
+    const { refreshToken } = req.cookies
 
     if (!refreshToken) {
       res.status(401).json({
@@ -148,7 +149,24 @@ export const refresh = async (req: AuthRequest, res: Response): Promise<void> =>
       return
     }
 
-    const decoded = verifyRefreshToken(refreshToken)
+
+    let decoded
+
+    // Verify the refresh token
+    try {
+      decoded = verifyRefreshToken(refreshToken)
+    } catch (jwtError: any) {
+      // Clear the invalid cookie
+      res.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+      })
+
+      logger.warn(`Invalid refresh token attempt: ${jwtError.message}`)
+      res.status(403).json({ message: "Invalid refresh token." })
+      return
+    }
 
     const user = await User.findById(decoded.userId)
     if (!user) {
@@ -162,6 +180,7 @@ export const refresh = async (req: AuthRequest, res: Response): Promise<void> =>
     }
 
     const tokenData = user.refreshToken?.find((tokenObj) => tokenObj.token === refreshToken)
+    
     if (!tokenData) {
       const recentlyUsed = user.refreshHistory?.find(
         (t) => Date.now() - t.lastUsedAt.getTime() < 30 * 1000
@@ -182,7 +201,7 @@ export const refresh = async (req: AuthRequest, res: Response): Promise<void> =>
           // token is older than 7 days
           res.status(401).json({ message: "Session expired. Please log in again." })
         } else {
-          await User.findByIdAndUpdate(user._id, { $set: { refrehToken: [] } })
+          await User.findByIdAndUpdate(user._id, { $set: { refrehToken: [], refreshHistory: [] } })
           logger.warn(`Token reuse detected for user: ${user.name} (${user.email})`)
           res.status(403).json({ message: "Security check failed. Please log in again." })
         }

@@ -19,7 +19,7 @@ export const getNpcs = async (req: AuthRequest, res: Response): Promise<void> =>
       return
     }
 
-    if (campaign.userId !== req.user?.id) {
+    if (campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to access this campaign",
@@ -55,7 +55,7 @@ export const getNpc = async (req: AuthRequest, res: Response): Promise<void> => 
     }
 
     const campaign = await Campaign.findById(npc.campaignId)
-    if (!campaign || campaign.userId !== req.user?.id) {
+    if (!campaign || campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to access this NPC",
@@ -91,7 +91,7 @@ export const updateNpc = async (req: AuthRequest, res: Response): Promise<void> 
     }
 
     const campaign = await Campaign.findById(npc.campaignId)
-    if (!campaign || campaign.userId !== req.user?.id) {
+    if (!campaign || campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to access this NPC",
@@ -125,7 +125,7 @@ export const createNpc = async (req: AuthRequest, res: Response): Promise<void> 
     const { name, role, description, notes, firstMet, relationship, isAlive } = req.body
 
     const campaign = await Campaign.findById(campaignId)
-    if (!campaign || campaign.userId !== req.user?.id) {
+    if (!campaign || campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to access this NPC",
@@ -178,7 +178,7 @@ export const deleteNpc = async (req: AuthRequest, res: Response): Promise<void> 
     }
 
     const campaign = await Campaign.findById(npc.campaignId)
-    if (!campaign || campaign.userId !== req.user?.id) {
+    if (!campaign || campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to delete this NPC",

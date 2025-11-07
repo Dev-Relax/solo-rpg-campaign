@@ -6,7 +6,6 @@ import { Response } from "express"
 export const getSessions = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { campaignId } = req.params
-
     const campaign = await Campaign.findById(campaignId)
 
     if (!campaign) {
@@ -17,7 +16,7 @@ export const getSessions = async (req: AuthRequest, res: Response): Promise<void
       return
     }
 
-    if (campaign.userId !== req.user?.id) {
+    if (campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to access this campaign",
@@ -55,7 +54,7 @@ export const getSession = async (req: AuthRequest, res: Response): Promise<void>
 
     const campaign = await Campaign.findById(session.campaignId)
 
-    if (!campaign || campaign.userId !== req.user?.id) {
+    if (!campaign || campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to access this session",
@@ -91,7 +90,7 @@ export const createSession = async (req: AuthRequest, res: Response): Promise<vo
       return
     }
 
-    if (campaign.userId !== req.user?.id) {
+    if (campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to add sessions to this campaign",
@@ -99,8 +98,16 @@ export const createSession = async (req: AuthRequest, res: Response): Promise<vo
       return
     }
 
+    // Find the highest session number for this campaign
+    const lastSession = await Session.findOne({ campaignId })
+      .sort({ sessionNumber: -1 })
+      .select('sessionNumber')
+
+    const sessionNumber = lastSession ? lastSession.sessionNumber + 1 : 1
+
     const session = await Session.create({
       campaignId,
+      sessionNumber,
       date: date || new Date(),
       summary,
       content,
@@ -138,7 +145,7 @@ export const updateSession = async (req: AuthRequest, res: Response): Promise<vo
 
     const campaign = await Campaign.findById(session.campaignId)
 
-    if (!campaign || campaign.userId !== req.user?.id) {
+    if (!campaign || campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to update this session",
@@ -188,7 +195,7 @@ export const deleteSession = async (req: AuthRequest, res: Response): Promise<vo
 
     const campaign = await Campaign.findById(session.campaignId)
 
-    if (!campaign || campaign.userId !== req.user?.id) {
+    if (!campaign || campaign.userId.toString() !== req.user?.id.toString()) {
       res.status(403).json({
         success: false,
         message: "Not authorized to delete this session",

@@ -8,7 +8,7 @@ import {
 } from "../controllers/sessionController"
 import { authenticate } from "../middleware/auth"
 
-const router = express.Router()
+const router = express.Router({ mergeParams: true })
 
 // All routes require authentication
 router.use(authenticate)
@@ -22,7 +22,7 @@ router
 
 // Individual session routes
 // These will be mounted at /api/sessions/:id
-export const sessionRouter = express.Router()
+export const sessionRouter = express.Router({ mergeParams: true })
 
 sessionRouter.use(authenticate)
 

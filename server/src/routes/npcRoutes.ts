@@ -2,7 +2,7 @@ import express from "express"
 import { authenticate } from "../middleware/auth"
 import { createNpc, deleteNpc, getNpc, getNpcs, updateNpc } from "../controllers/npcController"
 
-const router = express.Router()
+const router = express.Router({ mergeParams: true })
 
 // All routes require authentication
 router.use(authenticate)
@@ -16,7 +16,7 @@ router
 
 // Individual NPC routes
 // These will be mounted at /api/npcs/:id
-export const npcRouter = express.Router()
+export const npcRouter = express.Router({ mergeParams: true })
 
 npcRouter.use(authenticate)
 
